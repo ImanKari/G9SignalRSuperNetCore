@@ -15,5 +15,5 @@ Pod::Spec.new do |s|
   s.header_mappings_dir = 'src'
   s.frameworks = 'Foundation'
   s.requires_arc = true
-  s.dependency 'Lynx', '4.0.3'
+  s.dependency 'Lynx', '4.2.0'
 end
