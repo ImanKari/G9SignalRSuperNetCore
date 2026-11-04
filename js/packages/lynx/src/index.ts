@@ -18,6 +18,7 @@ export {
 } from './client.js';
 
 export { createLynxWebSocket, G9LynxWebSocket, type G9LynxSocketEvent, type G9LynxWebSocketOptions } from './webSocket.js';
+export { dropG9Sockets, type G9NetworkGate, type G9NetworkGateAnswer, g9NetworkGate, openG9Sockets, setG9NetworkGate } from './networkGate.js';
 
 export { lynxFileSource, lynxFileSystem } from './fileSystem.js';
 

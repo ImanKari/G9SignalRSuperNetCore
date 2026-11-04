@@ -5,6 +5,7 @@
 // The native side queues socket events; this class keeps exactly one `wsPoll` outstanding and dispatches what each poll
 // returns, in order. Sends are forwarded in call order; a failed send closes the socket (1006), as a browser would.
 import { exactBuffer, getG9SignalRNative, type G9NativeSocketEvent, type G9SignalRNative } from './native.js';
+import { g9NetworkGate, trackG9Socket } from './networkGate.js';
 
 /** What SignalR and other WebSocket users read from an event. */
 export interface G9LynxSocketEvent {
@@ -70,6 +71,7 @@ export class G9LynxWebSocket {
   private readonly _listeners = new Map<string, Set<Listener>>();
   private _sending: Promise<void> = Promise.resolve();
   private _closeFired = false;
+  private _untrack: () => void = () => undefined;
 
   /** Headers of every socket this class creates (see {@link createLynxWebSocket}). */
   protected static defaultHeaders: Record<string, string> = {};
@@ -97,6 +99,12 @@ export class G9LynxWebSocket {
     const list = protocols === undefined ? [] : typeof protocols === 'string' ? [protocols] : protocols.slice();
 
     const headers = { ...ctor.defaultHeaders, ...(options && options.headers ? options.headers : {}) };
+    // The network gate (networkGate.ts, tests only): offline = this socket fails to connect, as with no network.
+    if (g9NetworkGate(url, 'socket')?.offline) {
+      setTimeout(() => this._fail(new Error('WebSocket failed to connect: the network is offline (G9 network gate).')), 0);
+      return;
+    }
+    this._untrack = trackG9Socket({ url, drop: (reason) => this._fail(new Error(reason)) });
     native.wsOpen(this._id, url, list, headers).then(
       () => this._pump(),
       (error: unknown) => this._fail(error),
@@ -224,6 +232,7 @@ export class G9LynxWebSocket {
   private _fireClose(code: number, reason: string, wasClean: boolean): void {
     if (this._closeFired) return;
     this._closeFired = true;
+    this._untrack();
     this.readyState = 3;
     this.dispatchEvent({ type: 'close', target: this, code, reason, wasClean });
   }

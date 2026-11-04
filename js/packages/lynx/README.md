@@ -80,6 +80,26 @@ the transport:
 SignalR builds an HTTP client even when it never sends a request; without `fetch` (a host without Lynx's HTTP service)
 `createLynxClient` supplies one that refuses, so a native-WebSocket connection still works.
 
+## Testing a lost network (the network gate)
+
+A test seam, unused unless something sets it (a production build never does: every check is one null test):
+
+```ts
+import { dropG9Sockets, openG9Sockets, setG9NetworkGate } from '@g9tm/signalr-supernetcore-lynx';
+
+setG9NetworkGate((url, kind) => (url.includes('/hub') ? { offline: true } : null)); // the next connects fail
+dropG9Sockets('/hub'); // open sockets close 1006 now, as a lost network closes them: the client's reconnect runs
+setG9NetworkGate(null);
+```
+
+- The gate is asked before every socket opens (`kind: 'socket'`) and before every HTTP request of the hub connection
+  (`kind: 'http'`: negotiate, long polling — `lynxClientOptions` gives SignalR a gated copy of its default HTTP client
+  when it negotiates), so an «offline» test cannot fall back to long polling and stay up.
+- `dropG9Sockets(match?)` closes the matching open sockets with 1006, not clean; `openG9Sockets()` lists them.
+- The state is kept on `globalThis`: two bundled copies of this package still share one gate and one list.
+- Measured on an Android emulator against a real hub (2026-11-04): «offline» cut the open connection and the next run
+  failed with a reason; a drop in the middle of a run reconnected and the run finished.
+
 ## Files
 
 ```ts

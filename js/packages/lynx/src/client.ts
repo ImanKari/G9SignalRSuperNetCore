@@ -5,8 +5,9 @@ import {
   type G9AuthorizeResult,
   type G9ClientOptions,
 } from '@g9tm/signalr-supernetcore-client';
-import type { HttpClient, HttpRequest, HttpResponse } from '@microsoft/signalr';
+import { DefaultHttpClient, HttpClient, NullLogger, type HttpRequest, type HttpResponse } from '@microsoft/signalr';
 import { getG9SignalRNative, type G9SignalRNative } from './native.js';
+import { g9NetworkGate } from './networkGate.js';
 import { installUrlShim } from './url.js';
 import { createLynxWebSocket } from './webSocket.js';
 
@@ -63,6 +64,23 @@ class NoHttpClient {
 }
 
 /**
+ * SignalR's own HTTP client (negotiate, long polling) behind the network gate (networkGate.ts): with no gate set it is
+ * SignalR's default client unchanged; a gate that says offline fails the request the way a dropped network does.
+ */
+class GatedHttpClient extends HttpClient {
+  private readonly inner = new DefaultHttpClient(NullLogger.instance);
+
+  override send(request: HttpRequest): Promise<HttpResponse> {
+    if (g9NetworkGate(request.url ?? '', 'http')?.offline) return Promise.reject(new Error('Failed to fetch: the network is offline (G9 network gate).'));
+    return this.inner.send(request);
+  }
+
+  override getCookieString(url: string): string {
+    return this.inner.getCookieString(url);
+  }
+}
+
+/**
  * The {@link G9ClientOptions} that make a hub connection work on Lynx's background thread:
  * - with the G9 native module: the native WebSocket (text + binary, so MessagePack works), `transport: 'websockets'`
  *   and `skipNegotiation: true` (one round trip less, and no `URL` API needed). Pass `skipNegotiation: false` to keep
@@ -107,6 +125,10 @@ export function lynxClientOptions(options: G9LynxClientOptions): G9ClientOptions
   if (out.httpClient === undefined && typeof fetch === 'undefined' && typeof g.XMLHttpRequest !== 'function') {
     if (out.skipNegotiation) out.httpClient = new NoHttpClient() as unknown as HttpClient;
     else throw new Error('This Lynx host has no HTTP service (fetch) and no native WebSocket: nothing can reach the hub.');
+  } else if (out.httpClient === undefined && !out.skipNegotiation) {
+    // Negotiating or long polling: SignalR's HTTP goes through the network gate too, or an «offline» test would see the
+    // connection fall back to long polling and stay up.
+    out.httpClient = new GatedHttpClient();
   }
 
   if (onTransportChosen) onTransportChosen(choice);
