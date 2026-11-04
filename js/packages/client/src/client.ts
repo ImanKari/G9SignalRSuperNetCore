@@ -154,6 +154,8 @@ interface Waiter {
 
 interface LoopHandle {
   cancel(reason: Error): void;
+  /** Ends the wait between two attempts at once (nothing when an attempt is running): someone needs the connection NOW. */
+  retryNow(): void;
 }
 
 const LOG_LEVELS: Record<G9LogLevel, LogLevel> = {
@@ -307,7 +309,10 @@ export class G9Client {
    * Connects. Resolves once connected; while it is not, it keeps retrying per the reconnect policy (so a server that
    * is down at app start is picked up when it comes back). Rejects when the policy gives up, when {@link stop} is
    * called (`AbortError`), or when `signal` aborts (which also ends the connect attempts). Calling it while already
-   * connected resolves at once; calling it again while connecting joins the running attempt.
+   * connected resolves at once; calling it again while connecting joins the running attempt — and when that attempt is
+   * WAITING out the policy's delay, the next attempt starts now: a caller who asks for the connection (a sync the user
+   * started, the network back) must not wait for a back-off that earlier failures grew (20 s measured on a device right
+   * after the network returned, 2026-11-04). The .NET twin has no retry loop: its StartAsync always tries at once.
    */
   start(signal?: AbortSignal): Promise<void> {
     if (signal?.aborted) return Promise.reject(abortErrorFrom(signal));
@@ -322,6 +327,8 @@ export class G9Client {
     const state = this.connection.state;
     if (!this._loop && (state === HubConnectionState.Disconnected || state === HubConnectionState.Disconnecting)) {
       this._startLoop('initial');
+    } else {
+      this._loop?.retryNow();
     }
     return promise;
   }
@@ -483,6 +490,14 @@ export class G9Client {
     let attempt = 0;
 
     const handle: LoopHandle = {
+      retryNow: () => {
+        if (cancelled || timer === undefined) return;
+        clearTimeout(timer);
+        timer = undefined;
+        const resume = wake;
+        wake = null;
+        resume?.();
+      },
       cancel: (reason) => {
         if (cancelled) return;
         cancelled = reason;

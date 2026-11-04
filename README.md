@@ -74,6 +74,14 @@ It bundles the things most SignalR projects end up reinventing — typed proxies
 
 ## What's new
 
+### Unreleased
+
+- **`start()` while the client waits out its retry delay tries again at once** (`@g9tm/signalr-supernetcore-client`).
+  A caller who asks for the connection now (a sync the user started, the network back) used to wait for a back-off that
+  earlier failures had grown: on an Android emulator the first sync after the network returned spent 20.9 s connecting,
+  12 s with this change (the rest is the emulator's own network coming back). The .NET client has no retry loop of its
+  own (`StartAsync` always tries at once), so it does not change. Also: the iOS podspec accepts Lynx `>= 4.2.0-dev, < 4.3`.
+
 ### 2.12.0 — Lynx: long polling when the server has no WebSockets; the URL shim replaces Lynx's incomplete URL
 
 Two changes in the TypeScript side, found syncing a Lynx app (AgriPad) against an IIS host without the WebSocket

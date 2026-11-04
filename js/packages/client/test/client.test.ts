@@ -85,6 +85,25 @@ describe('G9Client — initial connect', () => {
     expect(client.state.error).toMatch(/401/);
   });
 
+  it('a start() while the loop waits out its delay tries again at once (the user asks for a sync)', async () => {
+    const hub = disconnectedHub();
+    let refuse = true;
+    hub.startImpl = async () => {
+      if (refuse) throw new Error('Failed to fetch (ENETUNREACH)');
+    };
+    const { client } = makeClient(hub, { reconnectPolicy: { delaysMs: [60_000], maxDelayMs: 60_000, jitter: 0 } });
+    const first = client.start();
+    await until(() => client.state.nextRetryInMs === 60_000);
+    expect(hub.startCalls).toBe(1);
+    refuse = false; // the network is back
+    const t0 = Date.now();
+    await client.start();
+    await first;
+    expect(Date.now() - t0).toBeLessThan(2_000);
+    expect(hub.startCalls).toBe(2);
+    expect(client.state.phase).toBe('connected');
+  });
+
   it('joins a running start, and resolves at once when already connected', async () => {
     const hub = disconnectedHub();
     let release!: () => void;
