@@ -14,7 +14,7 @@ It bundles the things most SignalR projects end up reinventing — typed proxies
 
 > Drop reflection-based runtime proxies, get a build-time-generated typed client. Drop static per-process state, get a pluggable session store. Add `[G9AttrRateLimit]` to a method and you're rate-limited; add `[G9AttrTelemetry]` and you have OpenTelemetry traces. Keep the SignalR programming model you already know.
 
-**Current release: 2.11.0** — the four NuGet packages below, and two npm packages: the TypeScript twin `@g9tm/signalr-supernetcore-client` 2.11.0 for browsers, Node **and Lynx**, and its Lynx platform layer `@g9tm/signalr-supernetcore-lynx` 2.11.0 ([TypeScript and Lynx clients](#typescript-client-parity-rule)). See [What's new in 2.11.0](#2110--android-host-hook-for-the-lynx-websocket-a-throwing-listener-is-logged-not-re-thrown), [2.10.1](#2101--the-ios-lynx-module-builds-in-a-host-app) and [2.10](#210--lynx-the-typescript-client-on-lynx-a-native-websocket-and-files-npm-under-g9tm), and [2.9 → 2.10](#29--210).
+**Current release: 2.13.0** — the four NuGet packages below, and two npm packages: the TypeScript twin `@g9tm/signalr-supernetcore-client` 2.13.0 for browsers, Node **and Lynx**, and its Lynx platform layer `@g9tm/signalr-supernetcore-lynx` 2.13.0 ([TypeScript and Lynx clients](#typescript-client-parity-rule)). See [What's new in 2.11.0](#2110--android-host-hook-for-the-lynx-websocket-a-throwing-listener-is-logged-not-re-thrown), [2.10.1](#2101--the-ios-lynx-module-builds-in-a-host-app) and [2.10](#210--lynx-the-typescript-client-on-lynx-a-native-websocket-and-files-npm-under-g9tm), and [2.9 → 2.10](#29--210).
 
 ---
 
@@ -74,7 +74,12 @@ It bundles the things most SignalR projects end up reinventing — typed proxies
 
 ## What's new
 
-### Unreleased
+### 2.13.0 — a sync the user asks for connects now; Lynx 4.2; a network gate for tests
+
+- **Lynx 4.2.0 on both hosts** (Android 4.1.0 → 4.2.0 with PrimJS 4.2.1, iOS 4.0.3 → 4.2.0 from the lynx-family Specs repository);
+  the iOS podspec accepts the whole 4.2 line, `-dev` builds included.
+- **A network gate for tests** (`@g9tm/signalr-supernetcore-lynx`): a hub connection can be taken offline or dropped through the
+  real reconnect path, so an app's tests can cut the network in the middle of a send.
 
 - **`start()` while the client waits out its retry delay tries again at once** (`@g9tm/signalr-supernetcore-client`). Also when a connection that was up DROPPED and SignalR's own automatic reconnect is waiting out its delay: `start()` stops that wait and the restart loop connects at once (an attempt already in flight is left alone). Measured on an Android tablet after a Wi-Fi cut: connecting 10–13 s → 1.2 s, the same as with the network steady.
   A caller who asks for the connection now (a sync the user started, the network back) used to wait for a back-off that
