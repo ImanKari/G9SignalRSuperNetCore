@@ -269,6 +269,8 @@ export class G9Client {
   private _loop: LoopHandle | null = null;
   private _signalRGaveUp: Error | null = null;
   private _pendingReconnecting: StateInput | null = null;
+  /** Until when SignalR's own automatic reconnect waits before its next attempt (0 = not waiting). */
+  private _signalRWaitUntil = 0;
   private _stopPromise: Promise<void> | null = null;
 
   constructor(options: G9ClientOptions) {
@@ -327,6 +329,13 @@ export class G9Client {
     const state = this.connection.state;
     if (!this._loop && (state === HubConnectionState.Disconnected || state === HubConnectionState.Disconnecting)) {
       this._startLoop('initial');
+    } else if (!this._loop && state === HubConnectionState.Reconnecting && Date.now() < this._signalRWaitUntil - 50) {
+      // A connection that DROPPED is SignalR's own automatic reconnect, which has no way to skip its delay: a sync the
+      // user started right after the network came back waited it out (10–13 s on a tablet after a Wi-Fi cut,
+      // 2026-11-05, F-123). Stop that wait; the close it raises (still wanted, not given up) starts the restart loop,
+      // whose first attempt is now. An attempt already in flight (no delay pending) is left alone.
+      this._signalRWaitUntil = 0;
+      void this.connection.stop().catch(() => undefined);
     } else {
       this._loop?.retryNow();
     }
@@ -422,9 +431,11 @@ export class G9Client {
   private _onSignalRRetry(context: RetryContext): number | null {
     const delay = this._nextDelay(context.previousRetryCount, context.elapsedMilliseconds, context.retryReason);
     if (delay === null) {
+      this._signalRWaitUntil = 0;
       this._signalRGaveUp = context.retryReason ?? new Error('Reconnect attempts exhausted.');
       return null;
     }
+    this._signalRWaitUntil = Date.now() + delay;
 
     const next: StateInput = {
       phase: 'reconnecting',
@@ -445,6 +456,7 @@ export class G9Client {
   }
 
   private _handleReconnected(connectionId?: string): void {
+    this._signalRWaitUntil = 0;
     this._signalRGaveUp = null;
     this._pendingReconnecting = null;
     const id = connectionId ?? this.connection.connectionId ?? null;
@@ -454,6 +466,7 @@ export class G9Client {
   }
 
   private _handleClose(error?: Error): void {
+    this._signalRWaitUntil = 0;
     const gaveUp = this._signalRGaveUp;
     this._signalRGaveUp = null;
     this._pendingReconnecting = null;

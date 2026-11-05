@@ -174,6 +174,37 @@ describe('G9Client — after the first connect', () => {
     expect(states.filter((s) => s.phase === 'reconnecting').length).toBeGreaterThanOrEqual(2);
   });
 
+  it('a start() while SignalR waits out ITS reconnect delay (a dropped connection) connects now (F-123)', async () => {
+    const hub = disconnectedHub();
+    const { client, signalRAsks, reconnects } = makeClient(hub, { reconnectPolicy: { delaysMs: [0, 60_000], maxDelayMs: 60_000, jitter: 0 } });
+    await client.start();
+    expect(signalRAsks(0)).toBe(0);
+    hub.simulateReconnecting();
+    expect(signalRAsks(1, new Error('Failed to fetch'))).toBe(60_000); // SignalR now waits a minute before trying again
+    const calls = hub.startCalls;
+    const t0 = Date.now();
+    await client.start(); // the network is back and the user asks for a sync
+    expect(Date.now() - t0).toBeLessThan(2_000);
+    expect(hub.stopCalls).toBe(1);
+    expect(hub.startCalls).toBe(calls + 1);
+    expect(client.state.phase).toBe('connected');
+    expect(reconnects.at(-1)).toMatchObject({ restarted: true });
+  });
+
+  it('leaves SignalR alone while its reconnect attempt is in flight (no delay pending)', async () => {
+    const hub = disconnectedHub();
+    const { client, signalRAsks } = makeClient(hub, { reconnectPolicy: { delaysMs: [0, 60_000], maxDelayMs: 60_000, jitter: 0 } });
+    await client.start();
+    expect(signalRAsks(0)).toBe(0); // the first attempt runs at once
+    hub.simulateReconnecting();
+    const waiting = client.start();
+    expect(hub.stopCalls).toBe(0);
+    hub.simulateReconnected('conn-back');
+    await waiting;
+    expect(hub.stopCalls).toBe(0);
+    expect(client.state).toMatchObject({ phase: 'connected', connectionId: 'conn-back' });
+  });
+
   it('restarts after a final close with the same policy and reports restarted: true', async () => {
     const hub = disconnectedHub();
     const { client, reconnects, closes } = makeClient(hub);

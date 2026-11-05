@@ -76,7 +76,7 @@ It bundles the things most SignalR projects end up reinventing — typed proxies
 
 ### Unreleased
 
-- **`start()` while the client waits out its retry delay tries again at once** (`@g9tm/signalr-supernetcore-client`).
+- **`start()` while the client waits out its retry delay tries again at once** (`@g9tm/signalr-supernetcore-client`). Also when a connection that was up DROPPED and SignalR's own automatic reconnect is waiting out its delay: `start()` stops that wait and the restart loop connects at once (an attempt already in flight is left alone). Measured on an Android tablet after a Wi-Fi cut: connecting 10–13 s → 1.2 s, the same as with the network steady.
   A caller who asks for the connection now (a sync the user started, the network back) used to wait for a back-off that
   earlier failures had grown: on an Android emulator the first sync after the network returned spent 20.9 s connecting,
   12 s with this change (the rest is the emulator's own network coming back). The .NET client has no retry loop of its
