@@ -60,7 +60,7 @@ describe.each([
       native: native(),
       protocol: protocol?.(),
       accessTokenFactory: () => 'tok en',
-      headers: { 'X-App': 'agripad' },
+      headers: { 'X-App': 'example-app' },
       onTransportChosen: (c) => (choice = c),
     });
     expect(choice).toBe('native-websocket');
@@ -74,7 +74,7 @@ describe.each([
     // as ?access_token= elsewhere (Lynx: see the sandbox test); the native socket carries either.
     expect(request.url?.startsWith('/hub')).toBe(true);
     expect(request.url?.includes('access_token=tok%20en') || request.headers.authorization === 'Bearer tok en').toBe(true);
-    expect(request.headers['x-app']).toBe('agripad');
+    expect(request.headers['x-app']).toBe('example-app');
 
     expect(await client.invoke('Echo', 'سلام')).toBe('سلام');
     const bytes = new Uint8Array(70_000).map((_, i) => (i * 7) & 0xff);

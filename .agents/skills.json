@@ -1,0 +1,9 @@
+{
+  "skills": ["g9-signalr"],
+  "bases": ["G9SignalRSuperNetCore/", "G9SignalRSuperNetCore/G9SignalRSuperNetCore.Server/", "G9SignalRSuperNetCore/G9SignalRSuperNetCore.Client/", "G9SignalRSuperNetCore/G9SignalRSuperNetCore.SourceGenerator/", "js/", "js/packages/client/", "js/packages/lynx/", "js/packages/lynx/android/src/main/java/com/g9tm/signalrlynx/", "js/packages/lynx/ios/src/"],
+  "outside": "^(MyApp|src/node/)",
+  "retired": ["AiGuides", "AIGuide.md"],
+  "oldPointers": "AiGuides/|AIGuide\\.md|the repository's AGENTS\\.md",
+  "oldPointersAllowed": ["CHANGELOG.md"],
+  "boundaryExempt": ["**/package-lock.json"]
+}

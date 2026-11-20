@@ -170,7 +170,7 @@ steps:
       arguments: '--configuration $(buildConfiguration)'
 
 # The TypeScript/Lynx workspace (js/: @g9tm/signalr-supernetcore-client + @g9tm/signalr-supernetcore-lynx) mirrors the
-# .NET client under the parity rule (AGENTS.md, js/packages/client/PARITY.md) and carries the same version: it is
+# .NET client under the parity rule (.agents/skills/g9-signalr, js/packages/client/PARITY.md) and carries the same version: it is
 # verified, run against the real sample server, its Android code is checked, and it is packed BEFORE anything is
 # published, so a release never leaves the sides out of step.
 - task: NodeTool@0

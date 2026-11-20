@@ -34,6 +34,14 @@ check(
 check('packages/lynx/ios/src/G9SignalRLynxModule.m version', /G9SignalRLynxVersion = @"([^"]+)"/.exec(read('packages/lynx/ios/src/G9SignalRLynxModule.m'))?.[1]);
 check('packages/lynx/ios/g9tm-signalr-lynx.podspec version', /s\.version = '([^']+)'/.exec(read('packages/lynx/ios/g9tm-signalr-lynx.podspec'))?.[1]);
 
+// The READMEs' install lines and "current release" markers (they are what a consumer copies).
+for (const [file, extra] of [['../README.md', null], ['packages/client/README.md', /supernetcore-client-(\d+\.\d+\.\d+)\.tgz/g], ['packages/lynx/README.md', null]]) {
+  const text = read(file);
+  const patterns = [/@g9tm\/signalr-supernetcore-(?:client|lynx)@(\d+\.\d+\.\d+)/g, /--version (\d+\.\d+\.\d+)/g, /Include="G9SignalRSuperNetCore[.\w]*" Version="(\d+\.\d+\.\d+)"/g,
+    /[Rr]elease:? \*\*(\d+\.\d+\.\d+)\*\*/g, /\*\*Current release: (\d+\.\d+\.\d+)\*\*/g, ...(extra ? [extra] : [])];
+  for (const re of patterns) for (const m of text.matchAll(re)) check(`${file.replace('../', '')} "${m[0].slice(0, 60)}"`, m[1]);
+}
+
 if (problems.length > 0) {
   console.error(`Version drift (Directory.Build.props says ${expected}):\n  ${problems.join('\n  ')}`);
   process.exit(1);

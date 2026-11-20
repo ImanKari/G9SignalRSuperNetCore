@@ -17,8 +17,9 @@
     "test:lynxsim": "npm run test:lynxsim --workspaces --if-present",
     "check:versions": "node scripts/check-versions.mjs",
     "check:lynx": "node scripts/check-lynx-runtime.mjs",
-    "verify": "npm run check:versions && npm run typecheck && npm test && npm run test:lynxsim && npm run build && npm run check:lynx",
-    "pack:all": "node scripts/pack-all.mjs"
+    "verify": "npm run check:skills && npm run check:versions && npm run typecheck && npm test && npm run test:lynxsim && npm run build && npm run check:lynx",
+    "pack:all": "node scripts/pack-all.mjs",
+    "check:skills": "node ../scripts/skills.mjs --check --quiet"
   },
   "devDependencies": {
     "acorn": "^8.15.0",

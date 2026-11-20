@@ -249,4 +249,4 @@ the `G9SignalRLynxModule` native module, whose contract is `types/g9-signalr-lyn
 
 `fileStat` reports .NET `FileInfo` facts (`FullName`, `Length`, `LastWriteTimeUtc.Ticks` as a decimal string), so the
 upload id of a file on Lynx is the .NET one. A change to the contract is made on all three platforms and in
-`src/native.ts` together (the repository's AGENTS.md).
+`src/native.ts` together (`.agents/skills/g9-signalr/references/lynx-native.md`).
