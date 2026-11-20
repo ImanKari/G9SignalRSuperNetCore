@@ -10,7 +10,8 @@
 // What it enforces (AGENTS.md "The structure stays cheap"):
 //   - every skill: frontmatter name = folder, description 1..300 characters without tags, SKILL.md <= 1,500 tokens;
 //   - every reference: listed in its SKILL.md, starts with "# ", <= 220 lines and 5,000 tokens, a "## Contents" list when
-//     over 100 lines; every `x.md`, `.agents/skills/...` and repository path it names exists;
+//     over 100 lines; every `x.md` (but the config's mdNames: a file of something else), `.agents/skills/...` and
+//     repository path it names exists (but the config's outside: paths of a product, a tool's output);
 //   - `.claude/skills/<skill>/SKILL.md` is the generated copy of `.agents/skills/<skill>/SKILL.md` (Claude Code reads only
 //     .claude/skills; Codex, Cursor, Copilot and Gemini read .agents/skills) and nothing else lives there;
 //   - AGENTS.md (<= 70 lines) and CLAUDE.md exist; the retired guide folders stay gone and nothing points to them;
@@ -92,7 +93,7 @@ for (const skill of skills) {
     for (const m of prose.matchAll(/`(?:references\/)?([a-z0-9][a-z0-9-]*\.md)`/g)) {
       const f = m[1];
       const known = refs.includes(f) || existsSync(join(ROOT, f)) || skills.some((s) => existsSync(join(SKILLS, s, 'references', f)));
-      if (!known && !['SKILL.md'].includes(f)) err(`${label}: no reference ${f}`);
+      if (!known && !['SKILL.md', ...(CONFIG.mdNames ?? [])].includes(f)) err(`${label}: no reference ${f}`);
     }
     for (const m of prose.matchAll(/`(\.agents\/skills\/[\w.\/-]+)`/g)) if (!existsSync(join(ROOT, m[1]))) err(`${label}: no path ${m[1]}`);
     for (const m of prose.matchAll(repoPath)) {
