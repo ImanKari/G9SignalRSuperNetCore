@@ -2,7 +2,7 @@
 # registers the module on its LynxConfig: [config registerModule:G9SignalRLynxModule.class].
 Pod::Spec.new do |s|
   s.name = 'g9tm-signalr-lynx'
-  s.version = '2.13.0'
+  s.version = '2.13.1'
   s.summary = 'G9SignalRLynxModule: a binary WebSocket (NSURLSessionWebSocketTask) and file access for the G9SignalRSuperNetCore Lynx client.'
   s.homepage = 'https://github.com/ImanKari/G9SignalRSuperNetCore'
   s.license = { :type => 'MIT' }
@@ -15,7 +15,7 @@ Pod::Spec.new do |s|
   s.header_mappings_dir = 'src'
   s.frameworks = 'Foundation'
   s.requires_arc = true
-  # The whole Lynx 4.2 line, its -dev engine included (Trace and Recorder live only there; lynx-family/Specs pins
+  # The Lynx 4.2 and 4.3 lines (all this pod uses of Lynx is LynxModule.h, the same file in 4.2.0 and 4.3.0), the -dev engines included (Trace and Recorder live only there; lynx-family/Specs pins
   # every Lynx pod to one exact version, so a host that builds on 4.2.0-dev must find this pod willing too).
-  s.dependency 'Lynx', '>= 4.2.0-dev', '< 4.3'
+  s.dependency 'Lynx', '>= 4.2.0-dev', '< 4.4'
 end

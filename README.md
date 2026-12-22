@@ -14,7 +14,7 @@ It bundles the things most SignalR projects end up reinventing — typed proxies
 
 > Drop reflection-based runtime proxies, get a build-time-generated typed client. Drop static per-process state, get a pluggable session store. Add `[G9AttrRateLimit]` to a method and you're rate-limited; add `[G9AttrTelemetry]` and you have OpenTelemetry traces. Keep the SignalR programming model you already know.
 
-**Current release: 2.13.0** — the four NuGet packages below, and two npm packages: the TypeScript twin `@g9tm/signalr-supernetcore-client` 2.13.0 for browsers, Node **and Lynx**, and its Lynx platform layer `@g9tm/signalr-supernetcore-lynx` 2.13.0 ([TypeScript and Lynx clients](#typescript-client-parity-rule)). What changed in each release: [CHANGELOG.md](CHANGELOG.md); upgrading: the [migration guide](#migration-guide).
+**Current release: 2.13.1** — the four NuGet packages below, and two npm packages: the TypeScript twin `@g9tm/signalr-supernetcore-client` 2.13.1 for browsers, Node **and Lynx**, and its Lynx platform layer `@g9tm/signalr-supernetcore-lynx` 2.13.1 ([TypeScript and Lynx clients](#typescript-client-parity-rule)). What changed in each release: [CHANGELOG.md](CHANGELOG.md); upgrading: the [migration guide](#migration-guide).
 
 ---
 
@@ -85,7 +85,7 @@ Plain ASP.NET Core SignalR is excellent, but most teams end up writing the same 
 
 The source generator ships **inside the Server package** under `analyzers/dotnet/cs`. Consumers don't need a separate code-gen package; just reference `G9SignalRSuperNetCore.Server` (server) and `G9SignalRSuperNetCore.Client` (client) and the typed client lights up automatically.
 
-All four packages are versioned together (2.13.0), and their license is MIT. For browser, Node and Lynx clients there are the npm packages **`@g9tm/signalr-supernetcore-client`** 2.13.0 (peer dependency `@microsoft/signalr` ^10) and, for Lynx apps, **`@g9tm/signalr-supernetcore-lynx`** 2.13.0 (native module + Lynx defaults). Both are built from [`js/`](https://github.com/ImanKari/G9SignalRSuperNetCore/tree/main/js) in this repository, with the same version as the NuGet packages; see [TypeScript and Lynx clients](#typescript-client-parity-rule).
+All four packages are versioned together (2.13.1), and their license is MIT. For browser, Node and Lynx clients there are the npm packages **`@g9tm/signalr-supernetcore-client`** 2.13.1 (peer dependency `@microsoft/signalr` ^10) and, for Lynx apps, **`@g9tm/signalr-supernetcore-lynx`** 2.13.1 (native module + Lynx defaults). Both are built from [`js/`](https://github.com/ImanKari/G9SignalRSuperNetCore/tree/main/js) in this repository, with the same version as the NuGet packages; see [TypeScript and Lynx clients](#typescript-client-parity-rule).
 
 All packages target **.NET 10.0** and are AOT-compatible and trim-safe, the MessagePack packages included. **`G9SignalRSuperNetCore.Client` additionally targets `netstandard2.1`** for Unity 6 / engine runtimes (see the 2.5.3 entry of the [changelog](https://github.com/ImanKari/G9SignalRSuperNetCore/blob/main/CHANGELOG.md#253--client-multi-targets-netstandard21-unity)).
 
@@ -188,25 +188,25 @@ Then `dotnet publish -f net10.0-ios -c Release` should complete without trim or 
 Server project:
 
 ```powershell
-dotnet add package G9SignalRSuperNetCore.Server --version 2.13.0
+dotnet add package G9SignalRSuperNetCore.Server --version 2.13.1
 ```
 
 Client project:
 
 ```powershell
-dotnet add package G9SignalRSuperNetCore.Client --version 2.13.0
+dotnet add package G9SignalRSuperNetCore.Client --version 2.13.1
 ```
 
 Optional, the binary MessagePack protocol (see [MessagePack hub protocol](#messagepack-hub-protocol-opt-in)):
 
 ```powershell
-dotnet add package G9SignalRSuperNetCore.Server.MessagePack --version 2.13.0   # server
-dotnet add package G9SignalRSuperNetCore.Client.MessagePack --version 2.13.0   # client
+dotnet add package G9SignalRSuperNetCore.Server.MessagePack --version 2.13.1   # server
+dotnet add package G9SignalRSuperNetCore.Client.MessagePack --version 2.13.1   # client
 ```
 
 The source generator is shipped inside the Server package (`analyzers/dotnet/cs`). Both project-reference and NuGet-reference flows pick it up automatically. Keep all G9 packages on the same version.
 
-Browser, Node or Lynx front end: see [TypeScript and Lynx clients](#typescript-client-parity-rule) for installing `@g9tm/signalr-supernetcore-client` 2.13.0 (and `@g9tm/signalr-supernetcore-lynx` on Lynx).
+Browser, Node or Lynx front end: see [TypeScript and Lynx clients](#typescript-client-parity-rule) for installing `@g9tm/signalr-supernetcore-client` 2.13.1 (and `@g9tm/signalr-supernetcore-lynx` on Lynx).
 
 ---
 
@@ -504,8 +504,8 @@ The generator ships **embedded inside the `G9SignalRSuperNetCore.Server` package
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="G9SignalRSuperNetCore.Server" Version="2.13.0" />
-  <PackageReference Include="G9SignalRSuperNetCore.Client" Version="2.13.0" />
+  <PackageReference Include="G9SignalRSuperNetCore.Server" Version="2.13.1" />
+  <PackageReference Include="G9SignalRSuperNetCore.Client" Version="2.13.1" />
 </ItemGroup>
 ```
 
@@ -528,7 +528,7 @@ MyApp.Client/        // console / MAUI / WPF / Blazor
 ```xml
 <!-- MyApp.Shared.csproj -->
 <ItemGroup>
-  <PackageReference Include="G9SignalRSuperNetCore.Server" Version="2.13.0" />
+  <PackageReference Include="G9SignalRSuperNetCore.Server" Version="2.13.1" />
 </ItemGroup>
 
 <!-- MyApp.Server.csproj -->
@@ -539,7 +539,7 @@ MyApp.Client/        // console / MAUI / WPF / Blazor
 <!-- MyApp.Client.csproj -->
 <ItemGroup>
   <ProjectReference Include="..\MyApp.Shared\MyApp.Shared.csproj" />
-  <PackageReference Include="G9SignalRSuperNetCore.Client" Version="2.13.0" />
+  <PackageReference Include="G9SignalRSuperNetCore.Client" Version="2.13.1" />
 </ItemGroup>
 ```
 
@@ -550,9 +550,9 @@ The generator runs in `MyApp.Shared` (because that's where the hub class lives) 
 ```xml
 <!-- MyApp.Client.csproj -->
 <ItemGroup>
-  <PackageReference Include="G9SignalRSuperNetCore.Server" Version="2.13.0"
+  <PackageReference Include="G9SignalRSuperNetCore.Server" Version="2.13.1"
                     PrivateAssets="all" />        <!-- only the analyzer is needed -->
-  <PackageReference Include="G9SignalRSuperNetCore.Client" Version="2.13.0" />
+  <PackageReference Include="G9SignalRSuperNetCore.Client" Version="2.13.1" />
 </ItemGroup>
 ```
 
@@ -775,7 +775,7 @@ quality.Start();
 
 ## TypeScript client (parity rule)
 
-A TypeScript twin of the .NET client lives in [`js/`](https://github.com/ImanKari/G9SignalRSuperNetCore/tree/main/js) of this repository, an npm workspace with two packages, both versioned with the NuGet packages (2.13.0):
+A TypeScript twin of the .NET client lives in [`js/`](https://github.com/ImanKari/G9SignalRSuperNetCore/tree/main/js) of this repository, an npm workspace with two packages, both versioned with the NuGet packages (2.13.1):
 
 | Package | What | Runs on |
 |---|---|---|
@@ -787,8 +787,8 @@ It calls the same hub methods and uses the same DTO member names and error codes
 **Install.** The release pipeline type-checks, tests, builds and packs both packages with every release, and publishes them to npm when the `NpmToken` secret is configured:
 
 ```bash
-npm install @microsoft/signalr@^10 @g9tm/signalr-supernetcore-client@2.13.0
-npm install @g9tm/signalr-supernetcore-lynx@2.13.0             # Lynx apps
+npm install @microsoft/signalr@^10 @g9tm/signalr-supernetcore-client@2.13.1
+npm install @g9tm/signalr-supernetcore-lynx@2.13.1             # Lynx apps
 npm install @microsoft/signalr-protocol-msgpack@^10             # optional, binary frames
 
 # or from the tarballs: in js/, `npm run pack:all` writes both to js/artifacts/npm/

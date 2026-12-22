@@ -4,7 +4,7 @@
 
 typedef void (^G9Reply)(id envelope);
 
-static NSString *const G9SignalRLynxVersion = @"2.13.0";
+static NSString *const G9SignalRLynxVersion = @"2.13.1";
 
 @implementation G9SignalRLynxModule
 

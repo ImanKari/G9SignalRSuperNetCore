@@ -4,6 +4,12 @@ Every release of the G9SignalRSuperNetCore family: the four NuGet packages and t
 version. Upgrading from one line to the next: the [migration guide](README.md#migration-guide).
 
 
+## 2.13.1 — the iOS pod accepts Lynx 4.3
+
+- **`g9tm-signalr-lynx.podspec` accepts Lynx `>= 4.2.0-dev, < 4.4`** (`@g9tm/signalr-supernetcore-lynx`): `pod install` refused Lynx 4.3.0.
+  The module's only Lynx header, `LynxModule.h`, is the same file in 4.2.0 and 4.3.0. No code change; every other package changes only
+  its version.
+
 ## 2.13.0 — a sync the user asks for connects now; Lynx 4.2; a network gate for tests
 
 - **Lynx 4.2.0 on both hosts** (Android 4.1.0 → 4.2.0 with PrimJS 4.2.1, iOS 4.0.3 → 4.2.0 from the lynx-family Specs repository);

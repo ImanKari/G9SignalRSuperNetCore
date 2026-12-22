@@ -44,7 +44,7 @@ Lynx native packages: a fix to it is copied to every copy.
   WebSocket timeouts are re-applied (read 0, ping 0, connect 20 s, write 30 s). That is how a debug build trusts its dev
   server's certificate for that host only, or routes through a proxy. Events arrive on OkHttp threads: never touch Lynx
   objects from them, queue for `wsPoll`.
-- **iOS:** CocoaPods Autolink adds the `g9tm-signalr-lynx` pod; the podspec accepts the Lynx 4.2 line (`-dev` builds
+- **iOS:** CocoaPods Autolink adds the `g9tm-signalr-lynx` pod; the podspec accepts the Lynx 4.2 and 4.3 lines (`-dev` builds
   included). Register the module where the host builds its `LynxConfig` (`[config registerModule:G9SignalRLynxModule.class]`);
   there is no self-registration. No equivalent of `useHttpClient` yet: iOS uses `NSURLSession`'s default trust — a
   documented difference.
