@@ -14,6 +14,10 @@ code and native-module method is public API and wire format.
   when the TypeScript client, PARITY.md, Android, iOS and Lynxtron have it too (`references/working.md`).
 - **Test what you changed** and its side effects (`references/testing.md`); the full matrix for releases and
   cross-cutting changes. `dotnet build -c Release` stays warning-free, AOT and trim included.
+- **More than one computer works on this repository: pull first, push last.** Before you read or change anything:
+  `git status`, then `git pull --rebase` (a change or a commit that is not yours: look at it, never throw it away).
+  Commit and push every finished piece before you report; unfinished work goes to a pushed `wip/<topic>` branch and is
+  named in the report. Nothing stays on one computer only: the next chat may start on the other.
 - **Work on `main`**, no branch, no pull request. Commit as soon as a change is verified, with a message another agent
   can follow; `git pull --rebase` before every push. A change to shipped code ships in a release
   (`references/release.md`); docs, tests or skills alone need none.
