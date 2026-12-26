@@ -59,5 +59,5 @@ client:  generated {Hub}Client : G9SignalRSuperNetCoreClient(<WithJWTAuth>)
 - MessagePack: `Nerdbank.MessagePack.SignalR` + `PolyType` (compile-time shapes, AOT-safe).
 - The generator targets netstandard2.0 with `Microsoft.CodeAnalysis.CSharp` 4.14 — a newer Roslyn API breaks consumers
   on older SDKs.
-- TypeScript: one peer dependency, `@microsoft/signalr` ^10; `@microsoft/signalr-protocol-msgpack` optional.
+- TypeScript: one peer dependency, `@microsoft/signalr` ^10 or ^11; `@microsoft/signalr-protocol-msgpack` optional.
 - Lynx: `@lynx-js/autolink-codegen` 0.6.0 (its Android output needs the fix in `lynx-native.md`), OkHttp 4.12 on Android.

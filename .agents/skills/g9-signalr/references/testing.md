@@ -60,3 +60,5 @@ npm run test:ios-core -w packages/lynx
 - Tests share no static state; two hosts in one process must each get their filter and JWT setup (a regression of this
   once left later hosts without authentication).
 - On Windows run the .NET tests from PowerShell or cmd; Git Bash path rewriting breaks some `dotnet` arguments.
+- The peer range covers SignalR 10 and 11, the lockfile installs 10: before widening or relying on 11, run the npm suites and
+  `test:interop` in a throwaway clone with `@microsoft/signalr` and its MessagePack protocol at 11.

@@ -15,6 +15,7 @@
 | Reconnects every N seconds, no server error | An idle timeout on the path shorter than the keep-alive | Make the timeouts agree (`hosting.md`) |
 | Phone: "Trust anchor for certification path not found", browser fine | Old Android root store, no AIA fetching | Serve the full chain; app-side root for that host (`hosting.md`) |
 | After a network cut, the next connect takes 10-20 s | Old TS client waited out a grown back-off | 2.13+: `start()` connects at once; call it when the network returns |
+| TS client without negotiation: 15 s until it is back after the server closed the connection itself (`Context.Abort()`) | Open bug: the immediate restart overlaps SignalR's own stop, the new socket opens but sends no handshake until the server's 15 s handshake timeout ends it (same on SignalR 10 and 11; a network cut is not affected) | None yet; it recovers by itself |
 | A device that moved networks never reconnects (.NET, WebSockets first) | The automatic-reconnect loop keeps direct WebSockets | The next `ConnectAsync` falls back; leave the option off if that matters |
 
 ## Lynx

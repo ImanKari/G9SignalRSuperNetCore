@@ -4,6 +4,14 @@ Every release of the G9SignalRSuperNetCore family: the four NuGet packages and t
 version. Upgrading from one line to the next: the [migration guide](README.md#migration-guide).
 
 
+## 2.13.2 — the npm packages accept `@microsoft/signalr` 11
+
+- **The peer range of `@microsoft/signalr` is `^10.0.0 || ^11.0.0`** (`@g9tm/signalr-supernetcore-client`, `@g9tm/signalr-supernetcore-lynx`):
+  installing SignalR 11 next to them was a peer conflict. No code change; every other package changes only its version. An app on
+  SignalR 10 changes nothing. Tested with 10.0.11 and 11.0.0 against an ASP.NET Core 10 server.
+- Move `@microsoft/signalr-protocol-msgpack` to the same major as `@microsoft/signalr`, and leave `@msgpack/msgpack` on 2.x, the version
+  that protocol package itself asks for (`^2.7.0`).
+
 ## 2.13.1 — the iOS pod accepts Lynx 4.3
 
 - **`g9tm-signalr-lynx.podspec` accepts Lynx `>= 4.2.0-dev, < 4.4`** (`@g9tm/signalr-supernetcore-lynx`): `pod install` refused Lynx 4.3.0.

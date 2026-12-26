@@ -1,6 +1,6 @@
 {
   "name": "@g9tm/signalr-supernetcore-client",
-  "version": "2.13.1",
+  "version": "2.13.2",
   "description": "TypeScript twin of the G9SignalRSuperNetCore .NET client for browsers, Node and Lynx: resilient connection, JWT authorize route, resumable file upload/download, connection quality monitor and error codes.",
   "license": "MIT",
   "author": "Iman Kari (G9TM)",
@@ -59,7 +59,7 @@
     "pack:vendor": "npm run build && node scripts/pack-vendor.mjs"
   },
   "peerDependencies": {
-    "@microsoft/signalr": "^10.0.0"
+    "@microsoft/signalr": "^10.0.0 || ^11.0.0"
   },
   "devDependencies": {
     "@microsoft/signalr": "^10.0.11",
